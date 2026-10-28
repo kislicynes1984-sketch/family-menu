@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1a29">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Затухание УЗК">
+  <meta name="description" content="Офлайн-калькулятор коэффициента затухания ультразвука для прямого и наклонного ПЭП.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Затухание УЗК · шапка и вкладки закреплены</title>
+</head>
+<body>
+  <main class="app">
+    <div class="sticky-shell">
+    <header class="topbar">
+      <div class="mark">UT</div>
+      <div class="brand"><strong>Затухание УЗК</strong><span>Калькулятор коэффициента α</span></div>
+      <span class="offline"><span class="offlinedot"></span>Офлайн</span>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="Тип преобразователя">
+      <button id="tab-direct" class="tab active" role="tab" aria-selected="true" aria-controls="direct-content" data-tab="direct">Прямой ПЭП <span>0°</span></button>
+      <button id="tab-angle" class="tab" role="tab" aria-selected="false" aria-controls="angle-content" data-tab="angle">Наклонный ПЭП <span>45–70°</span></button>
+    </nav>
+    </div>
+    <section class="intro">
+      <div class="eyebrow">ПРОМЫШЛЕННЫЙ УЛЬТРАЗВУКОВОЙ КОНТРОЛЬ</div>
+      <h1>Расчёт затухания</h1>
+      <p>По двум эхосигналам с поправкой на геометрическое расхождение. Результат — в дБ/м.</p>
+    </section>
+    <section id="direct-content" class="tab-content" role="tabpanel" aria-labelledby="tab-direct">
+      <article class="panel">
+        <div class="panel-head"><span class="step">01</span><h2>Донные эхосигналы</h2></div>
+        <div class="field"><div class="field-label">Выберите пару</div>
+          <div class="choice-row" role="group" aria-label="Пара донных сигналов">
+            <button class="chip active" type="button" data-pair="12">1-й и 2-й</button>
+            <button class="chip" type="button" data-pair="34">3-й и 4-й</button>
+          </div>
+        </div>
+        <label class="field"><span class="field-label">Толщина металла <small>t, мм</small></span><input id="direct-t" inputmode="decimal" type="text" placeholder="Например, 20" autocomplete="off"></label>
+        <div class="field"><span class="field-label">Акустические пути</span><p class="hint">Полный путь ультразвука: <strong>S = 2nt</strong>, где n — номер донного сигнала.</p>
+          <div class="choice-row compact" role="group" aria-label="Ввод путей"><button class="chip active" data-dpath="auto" type="button">Из толщины</button><button class="chip" data-dpath="manual" type="button">Вручную</button></div>
+        </div>
+        <div class="pair-grid">
+          <label class="field"><span class="field-label">S₁, мм</span><input id="direct-s1" type="text" inputmode="decimal" placeholder="—" disabled></label>
+          <label class="field"><span class="field-label">S₂, мм</span><input id="direct-s2" type="text" inputmode="decimal" placeholder="—" disabled></label>
+        </div>
+      </article>
+    </section>
+    <section id="angle-content" class="tab-content" role="tabpanel" aria-labelledby="tab-angle" hidden>
+      <article class="panel">
+        <div class="panel-head"><span class="step">01</span><h2>Сигналы от двугранного угла</h2></div>
+        <div class="pair-grid">
+          <label class="field"><span class="field-label">Толщина <small>t, мм</small></span><input id="angle-t" type="text" inputmode="decimal" placeholder="Например, 40"></label>
+          <label class="field"><span class="field-label">Угол ввода <small>°</small></span><input id="angle-deg" type="text" inputmode="decimal" placeholder="45–70"></label>
+        </div>
+        <div class="field"><span class="field-label">Расстояния по лучу до углов</span><p class="hint">Здесь <strong>L₁ и L₂ — пути в одну сторону</strong>. Они могут зависеть от реальной схемы прозвучивания.</p>
+        <div class="choice-row compact" role="group" aria-label="Способ задания пути"><button class="chip active" data-apath="manual" type="button">Ввести L₁ и L₂</button><button class="chip" data-apath="auto" type="button">Модель 1t / 2t</button></div></div>
+        <div class="pair-grid">
+          <label class="field"><span class="field-label">L₁, мм <small>ближний угол</small></span><input id="angle-l1" type="text" inputmode="decimal" placeholder="Например, 62,23"></label>
+          <label class="field"><span class="field-label">L₂, мм <small>дальний угол</small></span><input id="angle-l2" type="text" inputmode="decimal" placeholder="Например, 124,46"></label>
+        </div>
+        <p id="angle-pathnote" class="footnote">Для реальной геометрии предпочтительно вводить пути, определённые по развертке дефектоскопа.</p>
+        <aside id="angle-warning" class="notice warn" hidden><b>Ограничение метода</b><span>Упрощённая поправка для двугранного угла не подтверждена для всего диапазона 45–70°. При углах выше 52° требуется проверить применимость метода и учесть трансформацию волн.</span></aside>
+      </article>
+    </section>
+    <section class="panel input-panel">
+      <div class="panel-head"><span class="step">02</span><h2>Как измерены сигналы?</h2></div>
+      <div class="mode-card">
+        <label class="mode" id="mode-fixed"><input type="radio" name="measurement" value="fixed" checked><span><strong>Усиление не меняли</strong><small>Вводим уровни первого и второго эхосигнала в дБ.</small></span></label>
+        <label class="mode" id="mode-equal"><input type="radio" name="measurement" value="equal"><span><strong>Вытягивали до одной высоты</strong><small>Вводим усиление дефектоскопа G₁ и G₂, необходимое для выравнивания сигналов.</small></span></label>
+      </div>
+      <div class="pair-grid">
+        <label class="field"><span class="field-label" id="measurement-label1">Уровень 1-го, дБ</span><input id="signal1" type="text" inputmode="decimal" placeholder="Например, 70"></label>
+        <label class="field"><span class="field-label" id="measurement-label2">Уровень 2-го, дБ</span><input id="signal2" type="text" inputmode="decimal" placeholder="Например, 62"></label>
+      </div>
+      <div class="notice info" id="measurement-note"><b>При постоянном усилении</b><span>Разность сигналов: A₁ − A₂. Уровни должны быть выражены в дБ на одной шкале.</span></div>
+      <div class="actions"><button id="example" class="secondary-btn" type="button">Заполнить пример</button><button id="reset" class="text-btn" type="button">Очистить</button></div>
+    </section>
+    <section class="result" aria-live="polite">
+      <div class="result-cap">РАСЧЁТНЫЙ КОЭФФИЦИЕНТ ЗАТУХАНИЯ</div>
+      <div class="result-val"><span id="alpha-number">—</span><span class="result-unit">дБ/м</span></div>
+      <p id="result-message">Заполните поля измерения. Результат появится автоматически.</p>
+      <div class="result-breakdown" id="result-breakdown" hidden>
+        <div><span>Измеренная разница уровней</span><strong id="delta-measured">—</strong></div>
+        <div><span>Геометрическая поправка</span><strong id="delta-geom">—</strong></div>
+        <div><span>Поправка без геометрии</span><strong id="delta-material">—</strong></div>
+        <div><span>Разница полных путей</span><strong id="delta-distance">—</strong></div>
+      </div>
+    </section>
+    <details class="panel supplement">
+      <summary>Поправка чувствительности при переходе с СОП <span>+</span></summary>
+      <p class="hint">Если отдельно известен коэффициент затухания СОП, можно оценить разницу затухания на заданном пути. ВРЧ/DAC и уже учтённые потери повторно не компенсируют.</p>
+      <div class="pair-grid">
+        <label class="field"><span class="field-label">α СОП, дБ/м</span><input id="sop-alpha" type="text" inputmode="decimal" placeholder="Например, 25"></label>
+        <label class="field"><span class="field-label">Путь L, мм <small>в одну сторону</small></span><input id="correction-l" type="text" inputmode="decimal" placeholder="Например, 100"></label>
+      </div>
+      <div class="correction-output"><span>Разница усиления от затухания</span><strong id="correction-result">— дБ</strong></div>
+      <p class="footnote">ΔG = 2 × (α изделия − α СОП) × L / 1000. Это только составляющая поправки на затухание, не полная поправка на перенос.</p>
+    </details>
+    <details class="panel supplement explanation">
+      <summary>Формулы и пояснения <span>+</span></summary>
+      <h3>Прямой ПЭП</h3><p class="formula">α = (ΔA − 20·lg(S₂/S₁)) · 1000 / (S₂−S₁)</p>
+      <p>Здесь S₁ и S₂ — <b>полные пути</b> от ПЭП к донной поверхности и обратно. Для n-го донного сигнала S = 2nt.</p>
+      <h3>Наклонный ПЭП</h3><p class="formula">α = (ΔA − 20·lg(L₂/L₁)) · 1000 / (2·(L₂−L₁))</p>
+      <p>Здесь L₁ и L₂ — пути <b>в одну сторону</b> до двугранного угла. Двойка учитывает возвращение эха к ПЭП.</p>
+      <h3>Если сигналы вывели на одинаковую высоту</h3>
+      <p>Не вводите две одинаковые высоты (например, 80% и 80%). Запишите усиление дефектоскопа в дБ, при котором каждый из сигналов достигает одинаковой высоты. Тогда <b>ΔA = G₂ − G₁</b>. Например, G₁ = 28 дБ, G₂ = 36 дБ — разность 8 дБ.</p>
+      <h3>Границы применимости</h3><p>Расчёт воспроизводит приближённые формулы исходной Excel-таблицы. Геометрическая поправка рассчитана по закону 1/L для дальней зоны. Дополнительные потери на границах, дифракция и особенности отражателя здесь отдельно не измеряются. Для ПЭП 55–70° нельзя считать метод по двугранному углу автоматически аттестованным. Результат не заменяет применяемую методику контроля.</p>
+    </details>
+    <footer>Локальные расчёты · без серверов и передачи данных · v1.2 Б</footer>
+  </main>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
